@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>백산방역 12/29 바로가기</title>
+<style>
+body{font-family:-apple-system,sans-serif;max-width:520px;margin:40px auto;padding:0 16px;background:#fff;color:#111}
+h1{font-size:20px} .row{margin:18px 0;padding:14px;border:1px solid #ddd;border-radius:10px}
+select,button{font-size:16px;padding:8px;margin-top:6px} button{cursor:pointer;width:100%}
+#clock{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums} small{color:#666}
+</style></head><body>
+<h1>키이스케이프 백산방역 · 2026-12-29</h1>
+<div id="clock"></div><small>오픈 09:30:00 (서버 기준)</small>
+
+<form class="row" onsubmit="this.revTimes.value=this.themeTimeNum.selectedOptions[0].text" method="post" action="https://keyescape.com/reservation2.php" target="_blank">
+  <b>미명도감: 최초의 어둑시니</b> <small>(1인 32,000 · 최소 2인)</small><br>
+  <input type="hidden" name="zizumNum" value="31"><input type="hidden" name="themeNum" value="96">
+  <input type="hidden" name="themeInfoNum" value="84"><input type="hidden" name="revDays" value="2026-12-29">
+  <input type="hidden" name="revTimes" value=""><input type="hidden" name="themeName" value="미명도감: 최초의 어둑시니">
+  <select name="themeTimeNum">
+    <option value="3519">12:05</option><option value="3520">13:00</option><option value="3521">13:55</option>
+    <option value="3522">14:45</option><option value="3523">15:40</option><option value="3524">16:35</option>
+    <option value="3525">17:25</option><option value="3526">18:20</option><option value="3527">19:15</option>
+    <option value="3528">20:05</option><option value="3529">21:00</option><option value="3530">21:55</option>
+  </select>
+  <button>정보입력 페이지 열기 (새 탭)</button>
+</form>
+
+<form class="row" onsubmit="this.revTimes.value=this.themeTimeNum.selectedOptions[0].text" method="post" action="https://keyescape.com/reservation2.php" target="_blank">
+  <b>미명도감: 이어도사나</b> <small>(1인 34,000 · 최소 3인)</small><br>
+  <input type="hidden" name="zizumNum" value="31"><input type="hidden" name="themeNum" value="97">
+  <input type="hidden" name="themeInfoNum" value="85"><input type="hidden" name="revDays" value="2026-12-29">
+  <input type="hidden" name="revTimes" value=""><input type="hidden" name="themeName" value="미명도감: 이어도사나">
+  <select name="themeTimeNum">
+    <option value="3644">12:20</option><option value="3645">13:10</option><option value="3646">14:00</option>
+    <option value="3647">14:50</option><option value="3648">15:40</option><option value="3649">16:30</option>
+    <option value="3650">17:20</option><option value="3651">18:10</option><option value="3652">19:00</option>
+    <option value="3653">19:50</option><option value="3654">20:40</option><option value="3655">21:30</option>
+  </select>
+  <button>정보입력 페이지 열기 (새 탭)</button>
+</form>
+<script>
+setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleTimeString('ko-KR',{hour12:false})},200);
+</script>
+</body></html>
