@@ -1,42 +1,175 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>백산방역 12/29 바로가기</title>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>키이스케이프 바로가기</title>
 <style>
-body{font-family:-apple-system,sans-serif;max-width:520px;margin:40px auto;padding:0 16px;background:#fff;color:#111}
-h1{font-size:20px} .row{margin:18px 0;padding:14px;border:1px solid #ddd;border-radius:10px}
-select,button{font-size:16px;padding:8px;margin-top:6px} button{cursor:pointer;width:100%}
-#clock{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums} small{color:#666}
-</style></head><body>
-<h1>키이스케이프 백산방역 · 2026-12-29</h1>
-<div id="clock"></div><small>오픈 09:30:00 (서버 기준)</small>
+/* Layout: one narrow column — pick → when it opens → open step 2 */
+:root{
+  --bg:#f6f5f8; --card:#ffffff; --fg:#17161c; --muted:#6c6878; --line:#e2e0e8;
+  --accent:#d6283a; --accent-fg:#ffffff; --warn-bg:#fff4dc; --warn-fg:#7a4f00; --ok:#1d7a46;
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#121116; --card:#1c1b22; --fg:#efedf4; --muted:#a19cae; --line:#2f2d38;
+  --accent:#ff5464; --accent-fg:#121116; --warn-bg:#3a2d10; --warn-fg:#ffd98a; --ok:#5fd394; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font)}
+main{max-width:520px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left)) 40px max(16px,env(safe-area-inset-right));display:grid;gap:14px}
+h1{font-size:19px;margin:4px 0 0}
+.clock{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.sub{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+select,input{font:16px var(--font);padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+.open{display:grid;gap:2px}
+.open b{font-size:17px;font-variant-numeric:tabular-nums}
+.open .left{font-size:14px;font-variant-numeric:tabular-nums}
+.state-open{color:var(--ok)}
+.warn{background:var(--warn-bg);color:var(--warn-fg);border-radius:8px;padding:10px;font-size:13px}
+button{font:600 16px var(--font);padding:14px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-fg);cursor:pointer;width:100%}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ol{margin:0;padding-left:20px;color:var(--muted);font-size:13px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>키이스케이프 바로가기</h1>
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="sub">이 기기 시계 기준 · 시간표 업데이트 <span id="updated">-</span></div>
+  </div>
 
-<form class="row" onsubmit="this.revTimes.value=this.themeTimeNum.selectedOptions[0].text" method="post" action="https://keyescape.com/reservation2.php" target="_blank">
-  <b>미명도감: 최초의 어둑시니</b> <small>(1인 32,000 · 최소 2인)</small><br>
-  <input type="hidden" name="zizumNum" value="31"><input type="hidden" name="themeNum" value="96">
-  <input type="hidden" name="themeInfoNum" value="84"><input type="hidden" name="revDays" value="2026-12-29">
-  <input type="hidden" name="revTimes" value=""><input type="hidden" name="themeName" value="미명도감: 최초의 어둑시니">
-  <select name="themeTimeNum">
-    <option value="3519">12:05</option><option value="3520">13:00</option><option value="3521">13:55</option>
-    <option value="3522">14:45</option><option value="3523">15:40</option><option value="3524">16:35</option>
-    <option value="3525">17:25</option><option value="3526">18:20</option><option value="3527">19:15</option>
-    <option value="3528">20:05</option><option value="3529">21:00</option><option value="3530">21:55</option>
-  </select>
-  <button>정보입력 페이지 열기 (새 탭)</button>
-</form>
+  <form class="card" id="form" method="post" action="https://keyescape.com/reservation2.php" target="_blank">
+    <label>지점<select id="branch"></select></label>
+    <label>테마<select id="theme"></select></label>
+    <label>날짜<input type="date" id="date"></label>
+    <div class="open" id="open"></div>
+    <div class="warn" id="warn" hidden></div>
+    <label>시간<select id="time" name="themeTimeNum"></select></label>
+    <input type="hidden" name="zizumNum" id="f_zizum">
+    <input type="hidden" name="themeNum" id="f_theme">
+    <input type="hidden" name="themeInfoNum" id="f_info">
+    <input type="hidden" name="revDays" id="f_date">
+    <input type="hidden" name="revTimes" id="f_times">
+    <input type="hidden" name="themeName" id="f_name">
+    <button id="go">정보입력 페이지 열기 (새 탭)</button>
+  </form>
 
-<form class="row" onsubmit="this.revTimes.value=this.themeTimeNum.selectedOptions[0].text" method="post" action="https://keyescape.com/reservation2.php" target="_blank">
-  <b>미명도감: 이어도사나</b> <small>(1인 34,000 · 최소 3인)</small><br>
-  <input type="hidden" name="zizumNum" value="31"><input type="hidden" name="themeNum" value="97">
-  <input type="hidden" name="themeInfoNum" value="85"><input type="hidden" name="revDays" value="2026-12-29">
-  <input type="hidden" name="revTimes" value=""><input type="hidden" name="themeName" value="미명도감: 이어도사나">
-  <select name="themeTimeNum">
-    <option value="3644">12:20</option><option value="3645">13:10</option><option value="3646">14:00</option>
-    <option value="3647">14:50</option><option value="3648">15:40</option><option value="3649">16:30</option>
-    <option value="3650">17:20</option><option value="3651">18:10</option><option value="3652">19:00</option>
-    <option value="3653">19:50</option><option value="3654">20:40</option><option value="3655">21:30</option>
-  </select>
-  <button>정보입력 페이지 열기 (새 탭)</button>
-</form>
+  <ol>
+    <li>오픈 5분 전쯤 테마·날짜·시간을 고르고 버튼을 눌러요.</li>
+    <li>열린 탭에서 이름·연락처·인원·결제·동의를 미리 채워요.</li>
+    <li>오픈 시각이 되면 예약 버튼을 눌러요. 안 되면 <a href="https://keyescape.com/reservation1.php" target="_blank" rel="noopener">공식 예약 화면</a>으로.</li>
+  </ol>
+  <div class="sub">아직 안 열린 날짜의 시간은 같은 요일 종류(월~목·금·토·일)의 최근 시간표로 채워요. 공휴일이나 시간표가 바뀐 주에는 다를 수 있어요.</div>
+</main>
+
 <script>
-setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleTimeString('ko-KR',{hour12:false})},200);
+const $=id=>document.getElementById(id);
+const DOW='일월화수목금토';
+// Korean public holidays (incl. substitutes) — these dates may use a special timetable.
+const HOLIDAYS=new Set(['2026-12-25','2027-01-01','2027-02-06','2027-02-07','2027-02-08','2027-02-09','2027-03-01','2027-05-05','2027-05-13','2027-06-06','2027-08-15','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-03','2027-10-04','2027-10-09','2027-10-11','2027-12-25','2027-12-27']);
+let DATA=null;
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+
+// All date math in KST regardless of device timezone.
+const KST=9*3600e3, DAY=864e5;
+const kstToday=()=>new Date(Date.now()+KST).toISOString().slice(0,10);
+const addDays=(iso,n)=>new Date(Date.parse(iso+'T00:00:00Z')+n*DAY).toISOString().slice(0,10);
+const dow=iso=>new Date(iso+'T00:00:00Z').getUTCDay();
+const gubunOf=iso=>({0:'D',5:'B',6:'C'})[dow(iso)]||'A';
+const fmt=iso=>`${+iso.slice(5,7)}/${+iso.slice(8,10)}(${DOW[dow(iso)]})`;
+
+const branch=()=>DATA.branches.find(b=>b.zizum===$('branch').value);
+const theme=()=>branch()?.themes.find(t=>t.themeNum===$('theme').value);
+
+function opensAt(b,iso){
+  if(b.leadDays==null||!b.openTime)return null;
+  return Date.parse(addDays(iso,-b.leadDays)+'T'+b.openTime+':00+09:00');
+}
+function nextToOpen(b){
+  if(b.leadDays==null||!b.openTime)return kstToday();
+  const today=kstToday();
+  const openedToday=Date.now()>=Date.parse(today+'T'+b.openTime+':00+09:00');
+  return addDays(today,b.leadDays+(openedToday?1:0));
+}
+
+function fillBranches(){
+  $('branch').innerHTML=DATA.branches.map(b=>`<option value="${b.zizum}">${b.name}</option>`).join('');
+  const saved=store.get('zizum');
+  if(saved&&DATA.branches.some(b=>b.zizum===saved))$('branch').value=saved;
+  fillThemes(true);
+}
+function fillThemes(useSaved){
+  const b=branch();
+  $('theme').innerHTML=b.themes.map(t=>`<option value="${t.themeNum}">${t.name}</option>`).join('');
+  const saved=store.get('theme');
+  if(useSaved&&saved&&b.themes.some(t=>t.themeNum===saved))$('theme').value=saved;
+  $('date').value=nextToOpen(b);
+  $('date').min=kstToday();
+  update();
+}
+
+function slotsFor(t,iso){
+  if(t.dates[iso])return {slots:t.dates[iso].slots,exact:true};
+  const g=t.byGubun[gubunOf(iso)];
+  return g?{slots:g.slots,exact:false,seen:g.seen}:{slots:[],exact:false};
+}
+
+function update(){
+  const b=branch(),t=theme(),iso=$('date').value;
+  if(!b||!t||!iso)return;
+  store.set('zizum',b.zizum);store.set('theme',t.themeNum);
+  const prevTime=$('time').selectedOptions[0]?.text;
+  const {slots,exact}=slotsFor(t,iso);
+  $('time').innerHTML=slots.map(([num,hm])=>`<option value="${num}">${hm}</option>`).join('');
+  const keep=[...$('time').options].find(o=>o.text===prevTime);if(keep)$('time').value=keep.value;
+  $('go').disabled=!slots.length;
+
+  const warn=[];
+  if(!slots.length)warn.push('이 날짜에 쓸 시간표가 없어요. 공식 예약 화면을 이용하세요.');
+  if(HOLIDAYS.has(iso)&&!exact)warn.push('공휴일이라 특별 시간표일 수 있어요. 오픈 직후 공식 화면에서 시간을 확인하세요.');
+  $('warn').hidden=!warn.length;$('warn').textContent=warn.join(' ');
+
+  $('f_zizum').value=b.zizum;$('f_theme').value=t.themeNum;$('f_info').value=t.infoNum;
+  $('f_date').value=iso;$('f_name').value=t.name;
+  tick();
+}
+
+function tick(){
+  const now=new Date();
+  $('clock').textContent=new Date(now.getTime()+KST).toISOString().slice(11,19);
+  if(!DATA)return;
+  const b=branch(),iso=$('date').value;if(!b||!iso)return;
+  const at=opensAt(b,iso),t=theme(),exact=t&&t.dates[iso];
+  let html;
+  if(iso<kstToday())html='<span class="left">지난 날짜예요.</span>';
+  else if(at==null)html='<span class="left">오픈 시각 정보가 없어요.</span>';
+  else{
+    const when=`${fmt(addDays(iso,-b.leadDays))} ${b.openTime} 오픈`;
+    const ms=at-Date.now();
+    if(ms<=0)html=`<b class="state-open">${fmt(iso)} · 열린 날짜</b><span class="left">${exact?'공식 시간표 기준':'오픈 시각이 지났어요. 공식 화면에서 남은 자리를 확인하세요.'}</span>`;
+    else{
+      const s=Math.ceil(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;
+      const left=d?`${d}일 ${h}시간 ${m}분`:`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+      html=`<b>${fmt(iso)} 예약 · ${when}</b><span class="left">남은 시간 ${left}</span>`;
+    }
+  }
+  if($('open').innerHTML!==html)$('open').innerHTML=html;
+}
+
+$('branch').addEventListener('change',()=>fillThemes(false));
+$('theme').addEventListener('change',update);
+$('date').addEventListener('change',update);
+$('form').addEventListener('submit',()=>{$('f_times').value=$('time').selectedOptions[0]?.text||''});
+setInterval(tick,250);tick();
+
+fetch('data/keyescape.json?'+Date.now()).then(r=>r.json()).then(d=>{
+  DATA=d;$('updated').textContent=d.updated;fillBranches();
+}).catch(()=>{$('open').textContent='시간표를 불러오지 못했어요. 새로고침해 보세요.'});
 </script>
-</body></html>
+</body>
+</html>
